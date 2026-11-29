@@ -1,4 +1,6 @@
-﻿namespace WicNet;
+﻿using System.Buffers;
+
+namespace WicNet;
 
 public sealed class WicPalette : InterlockedComObject<IWICPalette>
 {
