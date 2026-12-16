@@ -26,6 +26,8 @@ public sealed partial class MainWindow : Window
 
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
         var file = await picker.PickSingleFileAsync();
+        if (file == null)
+            return;
 
         var softwareBitmap = GetSoftwareBitmap(file.Path);
         var source = new SoftwareBitmapSource();
@@ -33,11 +35,15 @@ public sealed partial class MainWindow : Window
         myImage.Source = source;
     }
 
-    private static WicBitmapSource GetTransformed(WicBitmapSource bmp)
+    private static WicBitmapSource? GetTransformed(WicBitmapSource bmp)
     {
+        var context = bmp.GetBestColorContext();
+        if (context == null)
+            return null;
+
         try
         {
-            return bmp.GetColorTransform(bmp.GetBestColorContext(), WicColorContext.Standard, WicPixelFormat.GUID_WICPixelFormat32bppPBGRA);
+            return bmp.GetColorTransform(context, WicColorContext.Standard, WicPixelFormat.GUID_WICPixelFormat32bppPBGRA);
         }
         catch
         {
@@ -66,8 +72,8 @@ public sealed partial class MainWindow : Window
                 // get WinRT SoftwareBitmap
                 var softwareBitmap = new SoftwareBitmap(
                     BitmapPixelFormat.Bgra8,
-                    bmp.Width,
-                    bmp.Height,
+                    (int)bmp.Width,
+                    (int)bmp.Height,
                     BitmapAlphaMode.Premultiplied);
                 softwareBitmap.CopyFromBuffer(bytes.AsBuffer());
                 return softwareBitmap;

@@ -380,7 +380,7 @@ public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IC
         }
     }
 
-    public void WithSoftwareBitmap(bool forceReadOnly, Action<object?> action, bool throwOnError = true)
+    public void WithSoftwareBitmap(bool forceReadOnly, Action<nint> action, bool throwOnError = true)
     {
         ArgumentNullException.ThrowIfNull(action);
         var softwareBitmap = ToSoftwareBitmap(forceReadOnly, throwOnError);
@@ -390,11 +390,14 @@ public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IC
         }
         finally
         {
-            softwareBitmap.FinalRelease();
+            if (softwareBitmap != 0)
+            {
+                Marshal.Release(softwareBitmap);
+            }
         }
     }
 
-    public T WithSoftwareBitmap<T>(bool forceReadOnly, Func<object?, T> func, bool throwOnError = true)
+    public T WithSoftwareBitmap<T>(bool forceReadOnly, Func<nint, T> func, bool throwOnError = true)
     {
         ArgumentNullException.ThrowIfNull(func);
         var softwareBitmap = ToSoftwareBitmap(forceReadOnly, throwOnError);
@@ -404,7 +407,10 @@ public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IC
         }
         finally
         {
-            softwareBitmap.FinalRelease();
+            if (softwareBitmap != 0)
+            {
+                Marshal.Release(softwareBitmap);
+            }
         }
     }
 
@@ -413,7 +419,7 @@ public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IC
         if (NativeObject is not IWICBitmap bmp)
             throw new WicNetException("WIC0004: Converting to WinRT SoftwareBitmap is only supported on in-memory bitmaps. You must Clone this bitmap first.");
 
-        var factory = ComObject<ISoftwareBitmapNativeFactory>.CoCreate(Constants.CLSID_SoftwareBitmapNativeFactory)!;
+        using var factory = ComObject<ISoftwareBitmapNativeFactory>.CoCreate(Constants.CLSID_SoftwareBitmapNativeFactory)!;
 
         // note: parameter incorrect is probably a format issue
         // SoftwareBitmap only supports a few https://learn.microsoft.com/en-us/uwp/api/windows.graphics.imaging.bitmappixelformat

@@ -4,7 +4,7 @@ namespace WicNet.WinUI3Tests;
 
 public partial class App : Application
 {
-    private Window _window;
+    private Window? _window;
 
     public App() => InitializeComponent();
 
