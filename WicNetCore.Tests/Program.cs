@@ -1,8 +1,4 @@
-﻿using DirectN;
-using DirectN.Extensions;
-using DirectN.Extensions.Com;
-using DirectN.Extensions.Utilities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -11,6 +7,10 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading;
+using DirectN;
+using DirectN.Extensions;
+using DirectN.Extensions.Com;
+using DirectN.Extensions.Utilities;
 using WicNet;
 using WicNet.Utilities;
 
@@ -694,7 +694,7 @@ internal class Program
         using var file = File.Create("test.gif");
         encoder.Initialize(new ManagedIStream(file));
 
-        using var containerWriter = encoder.GetMetadataQueryWriter();
+        using var containerWriter = encoder.GetMetadataQueryWriter()!;
         if (reader != null)
         {
             containerWriter.EncodeMetadata(reader);
@@ -716,7 +716,7 @@ internal class Program
                 DumpMetadata(frameReader);
                 newFrame.Initialize();
 
-                using var writer = newFrame.GetMetadataQueryWriter();
+                using var writer = newFrame.GetMetadataQueryWriter()!;
                 if (frameReader != null)
                 {
                     writer.EncodeMetadata(frameReader);
@@ -778,7 +778,7 @@ internal class Program
             newFrame.Bag.Write(dic);
             newFrame.Initialize();
 
-            using var writer = newFrame.GetMetadataQueryWriter();
+            using var writer = newFrame.GetMetadataQueryWriter()!;
             //writer.SetMetadataByName("/ifd/{ushort=296}", 1);
             writer.SetMetadataByName("/ifd/xmp/exif:ImageUniqueID", "ImageId" + option);
 
