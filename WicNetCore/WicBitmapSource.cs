@@ -1,6 +1,4 @@
-﻿using System.Buffers.Binary;
-
-namespace WicNet;
+﻿namespace WicNet;
 
 public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IComparable, IComparable<WicBitmapSource>
 {
@@ -1204,7 +1202,7 @@ public sealed class WicBitmapSource : InterlockedComObject<IWICBitmapSource>, IC
         if (metadataItems is { Length: > 0 })
         {
             using var writer = frame.GetMetadataQueryWriter();
-            writer.EncodeMetadata(metadataItems);
+            writer?.EncodeMetadata(metadataItems);
         }
 
         if (pixelFormat.HasValue)

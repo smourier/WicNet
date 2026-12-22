@@ -60,7 +60,7 @@ public static class ID2D1ImageExtensions
                 if (metadata?.Any() == true)
                 {
                     using var writer = frame.GetMetadataQueryWriter();
-                    writer.EncodeMetadata(metadata);
+                    writer?.EncodeMetadata(metadata);
                 }
 
                 if (pixelFormat.HasValue)
